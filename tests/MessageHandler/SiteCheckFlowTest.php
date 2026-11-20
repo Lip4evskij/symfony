@@ -88,7 +88,7 @@ final class SiteCheckFlowTest extends KernelTestCase
     private function createSite(string $url, bool $active): Site
     {
         $site = new Site($url, $url);
-        $site->setIsActive($active);
+        $site->setActive($active);
         self::em()->persist($site);
         self::em()->flush();
 

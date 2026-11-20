@@ -11,6 +11,7 @@ use ApiPlatform\Metadata\QueryParameter;
 use App\Repository\CheckResultRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Serializer\Attribute\SerializedName;
 
 #[ORM\Entity(repositoryClass: CheckResultRepository::class)]
 #[ORM\Index(name: 'idx_check_result_site_checked_at', columns: ['site_id', 'checked_at'])]
@@ -45,9 +46,10 @@ class CheckResult
         #[Groups(['check:read'])]
         private \DateTimeImmutable $checkedAt,
 
-        #[ORM\Column]
+        #[ORM\Column(name: 'is_up')]
         #[Groups(['check:read'])]
-        private bool $isUp,
+        #[SerializedName('isUp')]
+        private bool $up,
 
         #[ORM\Column]
         #[Groups(['check:read'])]
@@ -80,7 +82,7 @@ class CheckResult
 
     public function isUp(): bool
     {
-        return $this->isUp;
+        return $this->up;
     }
 
     public function getResponseTimeMs(): int

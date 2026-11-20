@@ -13,6 +13,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Serializer\Attribute\SerializedName;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: SiteRepository::class)]
@@ -50,18 +51,20 @@ class Site
     #[Groups(['site:read', 'site:write'])]
     private string $name;
 
-    #[ORM\Column(options: ['default' => true])]
+    #[ORM\Column(name: 'is_active', options: ['default' => true])]
     #[Groups(['site:read', 'site:write'])]
-    private bool $isActive = true;
+    #[SerializedName('isActive')]
+    private bool $active = true;
 
     #[ORM\Column]
     #[Groups(['site:read'])]
     private \DateTimeImmutable $createdAt;
 
     /** Latest check outcome, denormalized so listing sites doesn't need to join the checks table. */
-    #[ORM\Column(nullable: true)]
+    #[ORM\Column(name: 'is_up', nullable: true)]
     #[Groups(['site:read'])]
-    private ?bool $isUp = null;
+    #[SerializedName('isUp')]
+    private ?bool $up = null;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     #[Groups(['site:read'])]
@@ -101,12 +104,12 @@ class Site
 
     public function isActive(): bool
     {
-        return $this->isActive;
+        return $this->active;
     }
 
-    public function setIsActive(bool $isActive): void
+    public function setActive(bool $active): void
     {
-        $this->isActive = $isActive;
+        $this->active = $active;
     }
 
     public function getCreatedAt(): \DateTimeImmutable
@@ -116,7 +119,7 @@ class Site
 
     public function isUp(): ?bool
     {
-        return $this->isUp;
+        return $this->up;
     }
 
     public function getLastCheckedAt(): ?\DateTimeImmutable
@@ -126,7 +129,7 @@ class Site
 
     public function recordCheck(CheckResult $result): void
     {
-        $this->isUp = $result->isUp();
+        $this->up = $result->isUp();
         $this->lastCheckedAt = $result->getCheckedAt();
     }
 }

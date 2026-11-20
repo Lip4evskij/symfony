@@ -25,7 +25,7 @@ class SiteRepository extends ServiceEntityRepository
             intval(...),
             $this->createQueryBuilder('s')
                 ->select('s.id')
-                ->where('s.isActive = true')
+                ->where('s.active = true')
                 ->orderBy('s.id')
                 ->getQuery()
                 ->getSingleColumnResult(),
