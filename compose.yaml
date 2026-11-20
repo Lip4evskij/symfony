@@ -12,6 +12,21 @@ services:
       database:
         condition: service_healthy
 
+  # Runs the minute scheduler and processes site checks.
+  # --time-limit restarts the process hourly (via restart policy) to keep memory and code fresh.
+  worker:
+    build: docker/php
+    user: "${UID:-1000}:${GID:-1000}"
+    command: ["php", "bin/console", "messenger:consume", "scheduler_monitoring", "async", "--time-limit=3600", "--memory-limit=256M", "-v"]
+    restart: unless-stopped
+    volumes:
+      - ./:/var/www/app
+    environment:
+      DATABASE_HOST: database
+    depends_on:
+      database:
+        condition: service_healthy
+
   nginx:
     image: nginx:1.29-alpine
     ports:

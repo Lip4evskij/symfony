@@ -26,7 +26,9 @@ final class SiteApiTest extends ApiTestCase
             'isActive' => true,
         ]);
         $data = $response->toArray();
+        self::assertArrayHasKey('isUp', $data);
         self::assertNull($data['isUp']);
+        self::assertArrayHasKey('lastCheckedAt', $data);
         self::assertNull($data['lastCheckedAt']);
         self::assertMatchesRegularExpression('~^/api/sites/\d+$~', $data['@id']);
     }
@@ -115,8 +117,11 @@ final class SiteApiTest extends ApiTestCase
         self::assertFalse($data['member'][0]['isUp']);
         self::assertSame(503, $data['member'][0]['statusCode']);
         self::assertTrue($data['member'][1]['isUp']);
-        self::assertArrayHasKey('responseTimeMs', $data['member'][0]);
-        self::assertArrayHasKey('checkedAt', $data['member'][0]);
+        self::assertSame(
+            ['@id', '@type', 'id', 'checkedAt', 'isUp', 'responseTimeMs', 'statusCode', 'error'],
+            array_keys($data['member'][0]),
+        );
+        self::assertNull($data['member'][0]['error']);
     }
 
     public function testFilterChecksByDate(): void
